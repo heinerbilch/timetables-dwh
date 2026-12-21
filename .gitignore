@@ -1,0 +1,7 @@
+*.bak
+*.dump
+*.dump.sql
+*.log
+.env
+.DS_Store
+pg_dump*

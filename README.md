@@ -13,7 +13,7 @@ ddl/dwh_tt.sql  pg_dump des DWH (Referenz)
 procs/        etl_lauf.sql – idempotente ETL-Prozedur (Fenster-DELETE + Fact-Upsert, DQ-Gates, Protokoll)
 datamart/     dm_puenktlichkeit.sql – Auswertungs-Datamart
 ml/           fact_prognose.sql – ML-Features/Tabelle für Verspätungsprognose
-monitoring/   Monitoring/Alerting für ETL-Läufe (ab WBS 4.2)
+monitoring/   Monitoring/Alerting für ETL-Läufe
 ```
 
 ## Setup-Reihenfolge

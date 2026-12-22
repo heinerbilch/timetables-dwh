@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "timetables-dwh"
+abstract: >-
+  DWH-SQL für timetables: postgres_fdw-Anbindung der OLTP-Instanz,
+  Sternschema (fact_fahrt + Dimensionen), ETL-Prozedur dwh.etl_lauf
+  (idempotent, DQ-Gates), Datamart dm_puenktlichkeit, ML-Features,
+  Monitoring und Demo-Abfragen.
+type: software
+authors:
+  - family-names: "Strauß"
+    given-names: "Heiner"
+    orcid: "https://orcid.org/0009-0008-0071-1271"
+repository-code: "https://github.com/heinerbilch/timetables-dwh"
+url: "https://github.com/heinerbilch/timetables-dwh"
+keywords:
+  - Data Warehouse
+  - ETL
+  - PostgreSQL
+  - postgres_fdw
+  - Sternschema
+  - Data Quality

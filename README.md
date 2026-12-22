@@ -23,6 +23,20 @@ monitoring/   Monitoring/Alerting für ETL-Läufe (ab WBS 4.2)
 3. `ddl/fdw2.sql` auf der **DWH-Instanz** ausführen (FDW-Server + User Mapping + Import)
 4. `procs/etl_lauf.sql` anlegen, dann Lauf: `CALL dwh.etl_lauf(<fenster_start>, <fenster_ende>);`
 
+## IDE-Workspace (Theia / VS Code)
+
+Workspace-Root ist dieses Repo. Extensions (Open VSX): **SQLTools** +
+**SQLTools PostgreSQL Driver**. DB-Connections lokal anlegen:
+
+```
+cp .vscode/settings.json.example .vscode/settings.json   # .vscode/ ist gitignored
+```
+
+Platzhalter (`<oltp-host>`) ersetzen; Passwörter trägt SQLTools aus `~/.pgpass`,
+nicht aus der settings.json. Zwei Connections: `dwh-lokal` (localhost, DB
+`dwh_timetables`) und `oltp-readonly` (nur lesend, FDW-Ziel). Ad-hoc-Queries und
+EXPLAIN-Outputs gehören nach `scratch/` (ebenfalls gitignored).
+
 ## Sicherheit
 
 Dieses Repo ist für Publikation vorgesehen und wurde sanitized: Passwörter und der

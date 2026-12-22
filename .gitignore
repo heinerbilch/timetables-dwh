@@ -5,3 +5,7 @@
 .env
 .DS_Store
 pg_dump*
+
+# lokale IDE-Workspace-Daten (DB-Connections mit echten Hosts/Credentials)
+.vscode/
+scratch/

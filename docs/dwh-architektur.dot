@@ -1,0 +1,84 @@
+digraph dwh_timetables {
+    bgcolor="transparent";
+    rankdir=LR;
+    node [shape=plaintext, fontname="Helvetica", fontsize=10];
+    edge [fontname="Helvetica", fontsize=9];
+
+    dim_datum [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+        <TR><TD BGCOLOR="lightgrey"><B>dim_datum</B></TD></TR>
+        <TR><TD ALIGN="LEFT">datum_id (date, PK)</TD></TR>
+        <TR><TD ALIGN="LEFT">jahr int</TD></TR>
+        <TR><TD ALIGN="LEFT">monat int</TD></TR>
+        <TR><TD ALIGN="LEFT">kalenderwoche int</TD></TR>
+        <TR><TD ALIGN="LEFT">wochentag int</TD></TR>
+        <TR><TD ALIGN="LEFT">ist_wochenende bool</TD></TR>
+        <TR><TD ALIGN="LEFT">ist_feiertag bool</TD></TR>
+        <TR><TD ALIGN="LEFT">ferien_flag bool</TD></TR>
+        </TABLE>>];
+
+    dim_uhrzeit [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+        <TR><TD BGCOLOR="lightgrey"><B>dim_uhrzeit</B></TD></TR>
+        <TR><TD ALIGN="LEFT">uhrzeit_id (smallint, PK)</TD></TR>
+        <TR><TD ALIGN="LEFT">stunde smallint</TD></TR>
+        <TR><TD ALIGN="LEFT">tageszeit varchar(20)</TD></TR>
+        <TR><TD ALIGN="LEFT">ist_randzeit bool</TD></TR>
+        </TABLE>>];
+
+    dim_bahnhof [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+        <TR><TD BGCOLOR="lightgrey"><B>dim_bahnhof</B></TD></TR>
+        <TR><TD ALIGN="LEFT">bahnhof_id (int, PK, seq)</TD></TR>
+        <TR><TD ALIGN="LEFT">eva_nummer (varchar(20), UQ)</TD></TR>
+        <TR><TD ALIGN="LEFT">name varchar(100)</TD></TR>
+        <TR><TD ALIGN="LEFT">typ varchar(10), NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">rang int, NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">ist_top10 bool</TD></TR>
+        <TR><TD ALIGN="LEFT">gueltig_ab date</TD></TR>
+        </TABLE>>];
+
+    dim_zug [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+        <TR><TD BGCOLOR="lightgrey"><B>dim_zug</B></TD></TR>
+        <TR><TD ALIGN="LEFT">zug_id (int, PK, seq)</TD></TR>
+        <TR><TD ALIGN="LEFT">zug_nummer (varchar(20), UQ)</TD></TR>
+        <TR><TD ALIGN="LEFT">zug_typ varchar(20), NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">gueltig_ab date</TD></TR>
+        </TABLE>>];
+
+    fact_fahrt [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+        <TR><TD BGCOLOR="lightblue"><B>fact_fahrt</B></TD></TR>
+        <TR><TD ALIGN="LEFT">datum_id (PK)</TD></TR>
+        <TR><TD ALIGN="LEFT">uhrzeit_id_plan (PK, FK)</TD></TR>
+        <TR><TD ALIGN="LEFT">uhrzeit_id_ist (FK)</TD></TR>
+        <TR><TD ALIGN="LEFT">bahnhof_id (PK, FK)</TD></TR>
+        <TR><TD ALIGN="LEFT">zug_id (PK, FK)</TD></TR>
+        <TR><TD ALIGN="LEFT">verspaetung_abfahrt_min int</TD></TR>
+        <TR><TD ALIGN="LEFT">verspaetung_ankunft_min int</TD></TR>
+        <TR><TD ALIGN="LEFT">ist_ausgefallen bool</TD></TR>
+        </TABLE>>];
+
+    stg_fahrten [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+        <TR><TD BGCOLOR="wheat"><B>stg_fahrten (stg_timetables)</B></TD></TR>
+        <TR><TD ALIGN="LEFT">fahrtid bigint</TD></TR>
+        <TR><TD ALIGN="LEFT">zug_nummer</TD></TR>
+        <TR><TD ALIGN="LEFT">eva_nummer</TD></TR>
+        <TR><TD ALIGN="LEFT">startbahnhof / zielbahnhof</TD></TR>
+        <TR><TD ALIGN="LEFT">abf./ank. plan (ts)</TD></TR>
+        <TR><TD ALIGN="LEFT">abf./ank. ist (ts)</TD></TR>
+        <TR><TD ALIGN="LEFT">loaded_at, interval_start/end</TD></TR>
+        </TABLE>>];
+
+    dim_datum   -> fact_fahrt [label="1 : n", arrowhead=crow, style=dotted];
+    dim_uhrzeit -> fact_fahrt [label="1 : n (Plan)", arrowhead=crow];
+    dim_uhrzeit -> fact_fahrt [label="1 : n (Ist)", arrowhead=crow, style=dashed];
+    dim_bahnhof -> fact_fahrt [label="1 : n", arrowhead=crow];
+    dim_zug     -> fact_fahrt [label="1 : n", arrowhead=crow];
+
+    stg_fahrten -> dim_bahnhof [label="Load", style=dotted, arrowhead=vee];
+    stg_fahrten -> dim_zug     [label="Load", style=dotted, arrowhead=vee];
+    stg_fahrten -> fact_fahrt  [label="Load", style=dotted, arrowhead=vee];
+}

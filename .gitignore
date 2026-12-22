@@ -7,5 +7,6 @@
 pg_dump*
 
 # lokale IDE-Workspace-Daten (DB-Connections mit echten Hosts/Credentials)
-.vscode/
+.vscode/*
+!.vscode/settings.json.example
 scratch/

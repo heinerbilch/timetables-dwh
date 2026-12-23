@@ -14,6 +14,7 @@ procs/        etl_lauf.sql – idempotente ETL-Prozedur (Fenster-DELETE + Fact-U
 datamart/     dm_puenktlichkeit.sql – Auswertungs-Datamart
 ml/           fact_prognose.sql – ML-Features/Tabelle für Verspätungsprognose
 monitoring/   Monitoring/Alerting für ETL-Läufe
+tests/        pgTAP-Tests für die ETL-Prozedur (siehe "Tests")
 ```
 
 ## Setup-Reihenfolge
@@ -36,6 +37,28 @@ Platzhalter (`<oltp-host>`) ersetzen; Passwörter trägt SQLTools aus `~/.pgpass
 nicht aus der settings.json. Zwei Connections: `dwh-lokal` (localhost, DB
 `dwh_timetables`) und `oltp-readonly` (nur lesend, FDW-Ziel). Ad-hoc-Queries und
 EXPLAIN-Outputs gehören nach `scratch/` (ebenfalls gitignored).
+
+## Tests
+
+Unit-Tests mit [pgTAP](https://pgtap.org/) direkt in PostgreSQL. Die Tests laufen
+in einer eigenen Test-Datenbank (`dwh_test`), die FDW-Foreign-Tables werden durch
+lokale Mock-Tabellen ersetzt. Jeder Testlauf wird per `ROLLBACK` zurückgerollt.
+
+Voraussetzung: `pgTAP` als Extension installiert (z. B. aus Quelle:
+`git clone https://github.com/theory/pgtap.git && cd pgtap && make && make install`).
+
+```
+./tests/run_tests.sh          # legt dwh_test an, spielt Setup ein, führt alle test_*.sql aus
+```
+
+Einzelner Test:
+```
+psql -h localhost -U $USER -d dwh_test -f tests/setup.sql        # einmalig
+psql -h localhost -U $USER -d dwh_test -f tests/test_etl_lauf.sql
+```
+
+Aktuell abgedeckt (`tests/test_etl_lauf.sql`): Parameter-Prüfung, leeres Fenster,
+Happy Path (Staging/Dim/Fact + Verspätungswert), Idempotenz, DQ-Gate 1.
 
 ## Sicherheit
 

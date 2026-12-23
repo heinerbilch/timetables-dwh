@@ -148,7 +148,11 @@ BEGIN
     JOIN public.dim_bahnhof b ON b.eva_nummer = s.eva_nummer
     JOIN public.dim_zug      z ON z.zug_nummer = s.zug_nummer
     JOIN public.dim_datum    d ON d.datum_id = s.abfahrtszeitPlan::date
-    ON CONFLICT (datum_id, uhrzeit_id_plan, bahnhof_id, zug_id) DO NOTHING;
+    ON CONFLICT (datum_id, uhrzeit_id_plan, bahnhof_id, zug_id) DO UPDATE
+    SET uhrzeit_id_ist          = EXCLUDED.uhrzeit_id_ist,
+        verspaetung_abfahrt_min = EXCLUDED.verspaetung_abfahrt_min,
+        verspaetung_ankunft_min = EXCLUDED.verspaetung_ankunft_min,
+        ist_ausgefallen         = EXCLUDED.ist_ausgefallen;
 
     GET DIAGNOSTICS v_fact_neu = ROW_COUNT;
 

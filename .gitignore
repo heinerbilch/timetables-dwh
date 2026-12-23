@@ -9,6 +9,7 @@ pg_dump*
 # lokale IDE-Workspace-Daten (DB-Connections mit echten Hosts/Credentials)
 .vscode/*
 !.vscode/settings.json.example
+!.vscode/tasks.json
 scratch/
 
 # Projektplanung (lokal, nicht öffentlich)
